@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC Logistics — Developer Profile</title>
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2f;
+      --text: #e8eefc;
+      --muted: #a8b3cf;
+      --line: rgba(255,255,255,0.10);
+      --accent: #6aa9ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(900px 500px at 10% 10%, rgba(106,169,255,0.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(120,255,214,0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 16px 36px;
+    }
+
+    /* ---------- NAVBAR ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(11, 18, 32, 0.70);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, rgba(106,169,255,1), rgba(106,169,255,0.25));
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.06);
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .nav-links a.active {
+      color: var(--text);
+      background: rgba(106,169,255,0.14);
+      border-color: rgba(106,169,255,0.35);
+    }
+
+    /* ---------- PAGE CONTENT ---------- */
+    header {
+      padding: 22px 0 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 28px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 980px) {
+      .grid {
+        grid-template-columns: 360px 1fr;
+        align-items: start;
+      }
+    }
+
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(106,169,255,0.9), rgba(255,255,255,0.06));
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+    }
+
+    .name {
+      margin: 14px 0 4px 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .role {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(106,169,255,0.18);
+    }
+
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .section {
+      margin-top: 14px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .list {
+      margin: 10px 0 0 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+
+    .list li {
+      margin: 7px 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 700px) {
+      .contact-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .contact-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(0,0,0,0.20);
+    }
+
+    .contact-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 6px 0;
+    }
+
+    .contact-value {
+      margin: 0;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .contact-value a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(106,169,255,0.5);
+      padding-bottom: 1px;
+    }
+
+    .contact-value a:hover {
+      border-bottom-style: solid;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.10);
+      border-color: rgba(106,169,255,0.35);
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, rgba(106,169,255,0.95), rgba(106,169,255,0.75));
+      color: #06101f;
+      border-color: rgba(106,169,255,0.40);
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 10px 0 0;
+    }
+
+    .small-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    code.inline {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- NAVBAR (copy this into index.html too in the next step) -->
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="logo" aria-hidden="true"></span>
+        <span>ABC Logistics</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="about.html" class="active">Developer Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header>
+      <h1>Developer Profile</h1>
+      <p class="subtitle">
+        This page is for the ABC Logistics stakeholder (Sarah) to contact the developer/consultant for future work,
+        maintenance, or feature requests.
+      </p>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Profile summary -->
+      <section class="card" aria-label="Developer summary">
+        <div class="avatar" aria-hidden="true"></div>
+
+        <div class="name">Ananya Gupta </div>
+        <p class="role">
+          Consultant
+        </p>
+
+        <div class="pill-row" aria-label="Developer highlights">
+        </div>
+
+        <div class="section">
+          <h2>Quick actions</h2>
+          <div class="cta-row">
+            <!-- Replace placeholders -->
+            <a class="btn primary" href="mailto:ananyagupta1801@gmail.com?subject=ABC%20Logistics%20Dashboard%20Request">
+              Email me
+            </a>
+            <a class="btn" href="index.html">Back to Dashboard</a>
+          </div>
+
+          <p class="small-note">
+          </p>
+        </div>
+      </section>
+
+      <!-- RIGHT: Details + contact -->
+      <section class="card" aria-label="Developer details">
+        <h2>About this project</h2>
+        <p class="muted">
+          The “Command Centre” dashboard is designed to help warehouse staff track inventory items, quantities,
+          and line-item values, with instant updates and browser-based persistence using <code class="inline">localStorage</code>.
+        </p>
+
+        <div class="section">
+          <h2>How I can help (future work)</h2>
+          <ul class="list">
+            <li>New features: categories, search/filter, low-stock alerts, reorder thresholds</li>
+            <li>Data tools: export/import CSV, printable reports, audit logs</li>
+            <li>UI upgrades: improved layout, mobile optimization, stakeholder-friendly themes</li>
+            <li>Integrations: database + login, barcode scanning, API connections</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h2>Contact</h2>
+          <div class="contact-grid">
+            <div class="contact-card">
+              <p class="contact-label">Email</p>
+              <p class="contact-value">
+                <a href="mailto:your.email@example.com?subject=ABC%20Logistics%20Dashboard%20Request">ananyagupta1801@gmail.com</a>
+              </p>
+            </div>
+
+            <div class="contact-card">
+              <p class="contact-label">Phone</p>
+              <p class="contact-value">+1 (778) 917-2597</p>
+            </div>
+
+            <div class="contact-card">
+              <p class="contact-label">LinkedIn</p>
+              <p class="contact-value">
+                <a href="#" target="_blank" rel="noopener noreferrer">linkedin.com/in/ananya-gupta-b9122838b</a>
+              </p>
+            </div>
+
+            <div class="contact-card">
+              <p class="contact-label">Portfolio / Website</p>
+              <p class="contact-value">
+                <a href="#" target="_blank" rel="noopener noreferrer">ananya-portfolio.com</a>
+              </p>
+            </div>
+          </div>
+
+          <p class="small-note">
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      © <span id="year"></span> ABC Logistics • Command Centre • Developer Profile
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

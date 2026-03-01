@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABC Logistics — Command Centre</title>
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2f;
+      --text: #e8eefc;
+      --muted: #a8b3cf;
+      --line: rgba(255,255,255,0.10);
+      --accent: #6aa9ff;
+      --danger: #ff6a6a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(900px 500px at 10% 10%, rgba(106,169,255,0.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(120,255,214,0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 16px 36px;
+    }
+
+    /* ---------- NAVBAR (same as about.html) ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(11, 18, 32, 0.70);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, rgba(106,169,255,1), rgba(106,169,255,0.25));
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.06);
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .nav-links a.active {
+      color: var(--text);
+      background: rgba(106,169,255,0.14);
+      border-color: rgba(106,169,255,0.35);
+    }
+
+    /* ---------- PAGE CONTENT ---------- */
+    header {
+      padding: 18px 0 14px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0 0 6px 0;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 85ch;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 1100px) {
+      .grid {
+        grid-template-columns: 400px 1fr;
+        align-items: start;
+      }
+    }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus {
+      border-color: rgba(106,169,255,0.55);
+      box-shadow: 0 0 0 3px rgba(106,169,255,0.18);
+    }
+
+    .row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+
+    button { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary {
+      background: linear-gradient(180deg, rgba(106,169,255,0.95), rgba(106,169,255,0.75));
+      color: #06101f;
+      border: 1px solid rgba(106,169,255,0.40);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+    .error { color: var(--danger); font-size: 13px; margin: 8px 0 0; min-height: 18px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.18);
+    }
+    th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.04); }
+    tr:last-child td { border-bottom: none; }
+    .empty { color: var(--muted); font-size: 14px; padding: 18px; text-align: center; }
+
+    .right-col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .chart-wrap { height: 360px; }
+    @media (min-width: 1100px) { .chart-wrap { height: 380px; } }
+
+    .money { font-variant-numeric: tabular-nums; }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 10px 0 0;
+    }
+
+    code.inline {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- NAVBAR -->
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="logo" aria-hidden="true"></span>
+        <span>ABC Logistics</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html" class="active">Dashboard</a>
+        <a href="about.html">Developer Profile</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header>
+      <h1>Command Centre — Inventory Dashboard</h1>
+      <p class="subtitle">
+        Track inventory items, quantities, and line-item total value (<code class="inline">quantity × price</code>).
+        Data persists using <code class="inline">localStorage</code> so it stays after refresh.
+      </p>
+    </header>
+
+    <div class="grid">
+      <!-- Input -->
+      <section class="card" aria-label="Inventory Input">
+        <form id="inventoryForm" autocomplete="off">
+          <div class="row">
+            <div>
+              <label for="itemName">Item name</label>
+              <input id="itemName" name="itemName" type="text" placeholder="e.g., Pallets, Boxes, Tape..." />
+            </div>
+
+            <div>
+              <label for="quantity">Quantity</label>
+              <input id="quantity" name="quantity" type="number" min="0" step="1" placeholder="e.g., 120" />
+            </div>
+
+            <div>
+              <label for="price">Price (per unit)</label>
+              <input id="price" name="price" type="number" min="0" step="0.01" placeholder="e.g., 4.99" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" type="submit">Add / Update</button>
+            <button class="btn-secondary" type="button" id="clearBtn">Clear All</button>
+          </div>
+
+          <p class="hint">
+            Duplicate items merge (quantity adds). Price updates to the latest input for that item.
+          </p>
+          <div class="error" id="errorMsg" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- Table + Chart -->
+      <div class="right-col">
+        <section class="card" aria-label="Inventory Table">
+          <table aria-describedby="tableCaption">
+            <caption id="tableCaption" style="caption-side: top; text-align: left; padding: 6px 2px 12px; color: var(--muted);">
+              Current inventory
+            </caption>
+            <thead>
+              <tr>
+                <th style="width: 34%;">Item</th>
+                <th style="width: 16%;">Quantity</th>
+                <th style="width: 20%;">Price</th>
+                <th style="width: 30%;">Total Value</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <tr><td class="empty" colspan="4">No items yet. Add your first item using the form.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card" aria-label="Inventory Chart">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px;">
+            <div>
+              <div style="font-weight:700;">Inventory Visualization</div>
+              <div style="color: var(--muted); font-size: 12px;">Bar chart of item quantities (live).</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="inventoryChart" aria-label="Inventory bar chart" role="img"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      © <span id="year"></span> ABC Logistics • Command Centre
+    </footer>
+  </main>
+
+  <script>
+    // Footer year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const form = document.getElementById("inventoryForm");
+    const itemNameInput = document.getElementById("itemName");
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("price");
+    const inventoryBody = document.getElementById("inventoryBody");
+    const clearBtn = document.getElementById("clearBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const STORAGE_KEY = "abc_logistics_inventory_v1";
+
+    // Each row: { key: "boxes", displayName: "Boxes", qty: 8, price: 4.99 }
+    let rows = [];
+
+    function normalizeName(name) {
+      return name.trim().toLowerCase();
+    }
+
+    function setError(message) {
+      errorMsg.textContent = message || "";
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatMoney(n) {
+      return "$" + n.toFixed(2);
+    }
+
+    // ---------- localStorage ----------
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      } catch (e) {
+        console.error("Failed to save inventory:", e);
+        setError("Could not save to browser storage (localStorage).");
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+
+        const cleaned = parsed
+          .filter(r => r && typeof r === "object")
+          .map(r => ({
+            key: typeof r.key === "string" ? r.key : "",
+            displayName: typeof r.displayName === "string" ? r.displayName : "",
+            qty: Number.isFinite(Number(r.qty)) ? Number(r.qty) : 0,
+            price: Number.isFinite(Number(r.price)) ? Number(r.price) : 0
+          }))
+          .filter(r => r.key && r.displayName);
+
+        return cleaned;
+      } catch (e) {
+        console.error("Failed to load inventory:", e);
+        return [];
+      }
+    }
+
+    // ---------- Chart.js setup ----------
+    const ctx = document.getElementById("inventoryChart");
+    const chart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Quantity",
+          data: [],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
+
+    function updateChart() {
+      const sorted = [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName));
+      chart.data.labels = sorted.map(r => r.displayName);
+      chart.data.datasets[0].data = sorted.map(r => r.qty);
+      chart.update();
+    }
+
+    // ---------- Table rendering ----------
+    function renderTable() {
+      inventoryBody.innerHTML = "";
+
+      if (rows.length === 0) {
+        inventoryBody.innerHTML = `<tr><td class="empty" colspan="4">No items yet. Add your first item using the form.</td></tr>`;
+        return;
+      }
+
+      const sorted = [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+      for (const r of sorted) {
+        const totalValue = r.qty * r.price;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(r.displayName)}</td>
+          <td>${r.qty}</td>
+          <td class="money">${formatMoney(r.price)}</td>
+          <td class="money">${formatMoney(totalValue)}</td>
+        `;
+        inventoryBody.appendChild(tr);
+      }
+    }
+
+    function renderAll() {
+      renderTable();
+      updateChart();
+    }
+
+    // ---------- Form logic ----------
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      setError("");
+
+      const rawItem = itemNameInput.value;
+      const itemTrimmed = rawItem.trim();
+      const key = normalizeName(rawItem);
+
+      const qtyRaw = quantityInput.value.trim();
+      const priceRaw = priceInput.value.trim();
+
+      if (!itemTrimmed) {
+        setError("Please enter an item name.");
+        itemNameInput.focus();
+        return;
+      }
+      if (qtyRaw === "") {
+        setError("Please enter a quantity.");
+        quantityInput.focus();
+        return;
+      }
+      if (priceRaw === "") {
+        setError("Please enter a price.");
+        priceInput.focus();
+        return;
+      }
+
+      const qty = Number(qtyRaw);
+      if (!Number.isFinite(qty) || qty < 0 || !Number.isInteger(qty)) {
+        setError("Quantity must be a whole number (0 or more).");
+        quantityInput.focus();
+        return;
+      }
+
+      const price = Number(priceRaw);
+      if (!Number.isFinite(price) || price < 0) {
+        setError("Price must be a valid number (0 or more).");
+        priceInput.focus();
+        return;
+      }
+
+      const existing = rows.find(r => r.key === key);
+
+      if (existing) {
+        existing.qty += qty;                 // merge duplicates
+        existing.price = price;              // latest price wins
+        existing.displayName = itemTrimmed;  // keep pretty formatting
+      } else {
+        rows.push({ key, displayName: itemTrimmed, qty, price });
+      }
+
+      saveToStorage();
+      renderAll();
+
+      itemNameInput.value = "";
+      quantityInput.value = "";
+      priceInput.value = "";
+      itemNameInput.focus();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      rows = [];
+      saveToStorage();
+      renderAll();
+      setError("");
+      itemNameInput.focus();
+    });
+
+    // ---------- Initial load ----------
+    rows = loadFromStorage();
+    renderAll();
+  </script>
+</body>
+</html>
